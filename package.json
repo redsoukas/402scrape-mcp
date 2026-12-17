@@ -1,0 +1,40 @@
+{
+  "name": "402scrape-mcp",
+  "version": "0.3.5",
+  "description": "MCP server for 402scrape — clean Markdown from any URL, live crypto prices, Base wallet activity, and a pre-payment address safety check, paid per call via x402 (USDC on Base) using your own wallet, with a free tier of 10 calls a day.",
+  "type": "module",
+  "mcpName": "io.github.redsoukas/402scrape",
+  "license": "MIT",
+  "homepage": "https://www.402scrape.app/integrations",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/redsoukas/402scrape-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/redsoukas/402scrape-mcp/issues"
+  },
+  "bin": {
+    "402scrape-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    ".mcp.json",
+    ".claude-plugin"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.3.1",
+    "viem": "^2.56.8",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

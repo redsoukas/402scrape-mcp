@@ -1,0 +1,67 @@
+# 402scrape MCP server
+
+Fetch any public webpage and get back clean, agent-ready Markdown, plain text, or structured JSON — stripped of navigation, ads, and boilerplate. Also live crypto prices by ticker, Base wallet activity (balance + USDC transfers, with address-poisoning detection: lookalike addresses, planted zero-value transfers, dust), and a pre-payment check of whether an address is safe to pay. Paid per call via the [x402](https://github.com/coinbase/x402) protocol (USDC on Base), from your own wallet. No API key, no signup — and without a wallet it runs on the free tier (10 calls a day), so you can try it first.
+
+## Setup
+
+**Just trying it?** Skip the wallet: with `X402SCRAPE_WALLET_KEY` unset, the server uses 402scrape's free tier — 10 calls a day across all tools (JS rendering excluded). When the allowance runs out, the tools say so; add a wallet as below to keep going.
+
+1. **Use a dedicated wallet, not your main one.** Create a new wallet set aside only for this tool and fund it with a small amount of USDC on Base mainnet — never your primary wallet. Every call is a real, immediate payment with no confirmation step; treat this wallet's balance as the maximum you're willing to lose if something goes wrong.
+2. Set its private key as the `X402SCRAPE_WALLET_KEY` environment variable, or — if installed as a Claude plugin — enter it when prompted (stored in Claude's secure credential storage, never written to a config file in plaintext).
+3. Run it directly with `npx -y 402scrape-mcp`, or add it to your MCP client's config:
+
+```json
+{
+  "mcpServers": {
+    "402scrape": {
+      "command": "npx",
+      "args": ["-y", "402scrape-mcp"],
+      "env": {
+        "X402SCRAPE_WALLET_KEY": "0x...",
+        "X402SCRAPE_MAX_SPEND_USDC": "1.00"
+      }
+    }
+  }
+}
+```
+
+Current price per call is shown live in each tool's own 402 response — check `https://402scrape.vercel.app/api/v1/extract`, `.../api/v1/crypto-price?coins=BTC`, `.../api/v1/wallet-activity?address=0x...`, or `.../api/v1/address-check?to=0x...` for the current rate before relying on any number here.
+
+## Tools
+
+**`extract_markdown`** — `{ url: string, format?: "markdown" | "text" | "json", renderJs?: boolean }`. Set `renderJs: true` for JavaScript-heavy pages that need a headless browser to render (priced higher).
+
+**`get_crypto_price`** — `{ coins: string }`. Comma-separated tickers (`BTC,ETH,SOL`), CoinGecko ids, or `chain:address`, up to 50 per call. Live from DefiLlama.
+
+**`get_wallet_activity`** — `{ address: string }`. Native ETH balance, USDC balance, and recent USDC transfers for any Base address, covering roughly the last day. Each transfer is screened for address poisoning and flagged with a `flagType` — `lookalike` (imitates a real counterparty; `lookalikeOf` names which), `zero_value` or `dust` — and a reason.
+
+**`check_payment_address`** — `{ to: string, from?: string, known?: string[] }`. Call before sending USDC: returns a `verdict` (`safe` / `ok` / `caution` / `danger`) with `reasons`. Pass `from` (the paying wallet) and/or `known` (trusted addresses) to catch lookalikes of your real counterparties; it also flags poisoning senders, burn addresses, the USDC contract itself, bad checksums and never-used addresses.
+
+## Cost and the spending cap
+
+Every call is a real, non-refundable x402 payment from the configured wallet, with no confirmation step — an agent that gets stuck in a tool-call loop will keep paying until it stops. `X402SCRAPE_MAX_SPEND_USDC` (default **$1.00**) caps total spend for the lifetime of the running server process; once reached, further calls are refused with a clear error until the process restarts (which resets the counter). This is a last-resort circuit breaker, not a precise budget — fund the wallet with only what you're comfortable losing regardless of where the cap is set.
+
+## Environment variables
+
+- `X402SCRAPE_WALLET_KEY` (optional) — private key of the paying wallet. Without it, calls use the free tier (10 a day).
+- `X402SCRAPE_MAX_SPEND_USDC` (optional) — session spending cap in USDC, default `1.00`.
+- `X402SCRAPE_BASE_URL` (optional) — defaults to `https://402scrape.vercel.app`. Override to point at a self-hosted or testnet deployment.
+
+## More
+
+- Setup for the Vercel AI SDK, LangChain and plain HTTP: https://www.402scrape.app/integrations
+- API reference (OpenAPI): https://www.402scrape.app/openapi.json
+
+## Development
+
+```bash
+npm ci
+npm run build
+node dist/index.js   # speaks MCP over stdio
+```
+
+Set `X402SCRAPE_BASE_URL` to point it at another deployment.
+
+## License
+
+MIT

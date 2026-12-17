@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "402scrape": {
+      "command": "npx",
+      "args": ["-y", "402scrape-mcp"],
+      "env": {
+        "X402SCRAPE_WALLET_KEY": "${user_config.wallet_key}",
+        "X402SCRAPE_MAX_SPEND_USDC": "${user_config.max_spend_usdc}"
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.redsoukas/402scrape",
+  "description": "Clean Markdown, crypto prices, Base wallet activity, payment-address checks. Paid via x402 (USDC).",
+  "repository": {
+    "url": "https://github.com/redsoukas/402scrape-mcp",
+    "source": "github"
+  },
+  "version": "0.3.5",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "402scrape-mcp",
+      "version": "0.3.5",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "X402SCRAPE_WALLET_KEY",
+          "description": "Private key of a dedicated Base-mainnet wallet funded with USDC. Each call costs a small real amount via x402. Leave unset to use the free tier (10 calls a day).",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "X402SCRAPE_MAX_SPEND_USDC",
+          "description": "Session spending cap in USDC (default 1.00).",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "402scrape",
+  "displayName": "402scrape",
+  "version": "0.3.5",
+  "description": "Fetch any public webpage as clean Markdown, live crypto prices, Base wallet activity (balance + USDC transfers, with address-poisoning detection), and a pre-payment check of whether an address is safe to pay. Paid per call via x402 (USDC on Base) from your own wallet, with a free tier of 10 calls a day.",
+  "author": {
+    "name": "402scrape"
+  },
+  "homepage": "https://402scrape.vercel.app",
+  "repository": "https://github.com/redsoukas/402scrape-mcp",
+  "keywords": [
+    "web-scraping",
+    "html-to-markdown",
+    "url-to-markdown",
+    "content-extraction",
+    "llm-context",
+    "rag",
+    "crypto-price",
+    "wallet-activity",
+    "blockchain",
+    "x402"
+  ],
+  "userConfig": {
+    "wallet_key": {
+      "type": "string",
+      "title": "Base wallet private key",
+      "description": "Private key of a dedicated Base-mainnet wallet funded with a small amount of USDC. Use a wallet set aside for this purpose, not your main wallet — each call costs a small real amount via the x402 protocol, paid automatically with no confirmation step. Leave empty to use the free tier (10 calls a day).",
+      "required": false,
+      "sensitive": true
+    },
+    "max_spend_usdc": {
+      "type": "string",
+      "title": "Session spending cap (USDC)",
+      "description": "Maximum total USDC this server will spend before refusing further calls, until it's restarted. Guards against a runaway tool-call loop draining the wallet.",
+      "default": "1.00"
+    }
+  }
+}
