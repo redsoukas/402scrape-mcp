@@ -1,5 +1,7 @@
 # 402scrape MCP server
 
+[![402scrape-mcp MCP server](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp/badges/score.svg)](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp)
+
 Fetch any public webpage and get back clean, agent-ready Markdown, plain text, or structured JSON — stripped of navigation, ads, and boilerplate. Also live crypto prices by ticker, Base wallet activity (balance + USDC transfers, with address-poisoning detection: lookalike addresses, planted zero-value transfers, dust), and a pre-payment check of whether an address is safe to pay. Paid per call via the [x402](https://github.com/coinbase/x402) protocol (USDC on Base), from your own wallet. No API key, no signup — and without a wallet it runs on the free tier (10 calls a day), so you can try it first.
 
 ## Setup
@@ -46,6 +48,13 @@ Every call is a real, non-refundable x402 payment from the configured wallet, wi
 - `X402SCRAPE_WALLET_KEY` (optional) — private key of the paying wallet. Without it, calls use the free tier (10 a day).
 - `X402SCRAPE_MAX_SPEND_USDC` (optional) — session spending cap in USDC, default `1.00`.
 - `X402SCRAPE_BASE_URL` (optional) — defaults to `https://402scrape.vercel.app`. Override to point at a self-hosted or testnet deployment.
+
+## Try it on Glama
+
+This server is listed on [Glama](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp), where you can:
+
+- browse its tools and check its quality score
+- test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything
 
 ## More
 
