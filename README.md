@@ -2,11 +2,11 @@
 
 [![402scrape-mcp MCP server](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp/badges/score.svg)](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp)
 
-Fetch any public webpage and get back clean, agent-ready Markdown, plain text, or structured JSON — stripped of navigation, ads, and boilerplate. Also live crypto prices by ticker, Base wallet activity (balance + USDC transfers, with address-poisoning detection: lookalike addresses, planted zero-value transfers, dust), and a pre-payment check of whether an address is safe to pay. Paid per call via the [x402](https://github.com/coinbase/x402) protocol (USDC on Base), from your own wallet. No API key, no signup — and without a wallet it runs on the free tier (10 calls a day), so you can try it first.
+Fetch any public webpage and get back clean, agent-ready Markdown, plain text, or structured JSON — stripped of navigation, ads, and boilerplate — or crawl a whole docs site into Markdown, one entry per page. Also live crypto prices by ticker, Base wallet activity (balance + USDC transfers, with address-poisoning detection: lookalike addresses, planted zero-value transfers, dust), and a pre-payment check of whether an address is safe to pay. Paid per call via the [x402](https://github.com/coinbase/x402) protocol (USDC on Base), from your own wallet. No API key, no signup — and without a wallet it runs on the free tier (10 calls a day), so you can try it first.
 
 ## Setup
 
-**Just trying it?** Skip the wallet: with `X402SCRAPE_WALLET_KEY` unset, the server uses 402scrape's free tier — 10 calls a day across all tools (JS rendering excluded). When the allowance runs out, the tools say so; add a wallet as below to keep going.
+**Just trying it?** Skip the wallet: with `X402SCRAPE_WALLET_KEY` unset, the server uses 402scrape's free tier — 10 calls a day across all tools (JS rendering and site crawls excluded). When the allowance runs out, the tools say so; add a wallet as below to keep going.
 
 1. **Use a dedicated wallet, not your main one.** Create a new wallet set aside only for this tool and fund it with a small amount of USDC on Base mainnet — never your primary wallet. Every call is a real, immediate payment with no confirmation step; treat this wallet's balance as the maximum you're willing to lose if something goes wrong.
 2. Set its private key as the `X402SCRAPE_WALLET_KEY` environment variable, or — if installed as a Claude plugin — enter it when prompted (stored in Claude's secure credential storage, never written to a config file in plaintext).
@@ -33,6 +33,10 @@ Current price per call is shown live in each tool's own 402 response — check `
 
 **`extract_markdown`** — `{ url: string, format?: "markdown" | "text" | "json", renderJs?: boolean }`. Set `renderJs: true` for JavaScript-heavy pages that need a headless browser to render (priced higher).
 
+**`crawl_site`** — `{ url: string, maxPages?: number, waitSeconds?: number }`. Crawls everything under the URL's path into Markdown, one entry per page, preferring the markdown a docs site serves itself and respecting robots.txt. With a sitemap you pay for exactly its pages (up to `maxPages`); without one it follows links and you pay for `maxPages` (default 100). $0.002 a page, minimum $0.10, up to 5,000 pages; paid-only. The crawl runs in the background: the tool waits up to `waitSeconds` (default 25) and returns the job's status and `jobId`.
+
+**`get_crawl_pages`** — `{ jobId: string, offset?: number, limit?: number, maxChars?: number }`. Reads a crawl's pages in order (free; kept 24 hours), stopping at `maxChars` of markdown (default 60,000) so a large site doesn't flood the context. Continue from `nextOffset`.
+
 **`get_crypto_price`** — `{ coins: string }`. Comma-separated tickers (`BTC,ETH,SOL`), CoinGecko ids, or `chain:address`, up to 50 per call. Live from DefiLlama.
 
 **`get_wallet_activity`** — `{ address: string }`. Native ETH balance, USDC balance, and recent USDC transfers for any Base address, covering roughly the last day. Each transfer is screened for address poisoning and flagged with a `flagType` — `lookalike` (imitates a real counterparty; `lookalikeOf` names which), `zero_value` or `dust` — and a reason.
@@ -41,7 +45,7 @@ Current price per call is shown live in each tool's own 402 response — check `
 
 ## Cost and the spending cap
 
-Every call is a real, non-refundable x402 payment from the configured wallet, with no confirmation step — an agent that gets stuck in a tool-call loop will keep paying until it stops. `X402SCRAPE_MAX_SPEND_USDC` (default **$1.00**) caps total spend for the lifetime of the running server process; once reached, further calls are refused with a clear error until the process restarts (which resets the counter). This is a last-resort circuit breaker, not a precise budget — fund the wallet with only what you're comfortable losing regardless of where the cap is set.
+Every call is a real, non-refundable x402 payment from the configured wallet, with no confirmation step (a crawl is one payment for all its pages, so it can cost up to $10.00 at 5,000 pages) — an agent that gets stuck in a tool-call loop will keep paying until it stops. `X402SCRAPE_MAX_SPEND_USDC` (default **$1.00**) caps total spend for the lifetime of the running server process; once reached, further calls are refused with a clear error until the process restarts (which resets the counter). This is a last-resort circuit breaker, not a precise budget — fund the wallet with only what you're comfortable losing regardless of where the cap is set.
 
 ## Environment variables
 

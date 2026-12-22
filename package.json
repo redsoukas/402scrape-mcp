@@ -1,7 +1,7 @@
 {
   "name": "402scrape-mcp",
-  "version": "0.3.5",
-  "description": "MCP server for 402scrape — clean Markdown from any URL, live crypto prices, Base wallet activity, and a pre-payment address safety check, paid per call via x402 (USDC on Base) using your own wallet, with a free tier of 10 calls a day.",
+  "version": "0.3.6",
+  "description": "MCP server for 402scrape — clean Markdown from any URL or a whole docs site, live crypto prices, Base wallet activity, and a pre-payment address safety check, paid per call via x402 (USDC on Base) using your own wallet, with a free tier of 10 calls a day.",
   "type": "module",
   "mcpName": "io.github.redsoukas/402scrape",
   "license": "MIT",

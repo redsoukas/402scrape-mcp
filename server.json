@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.redsoukas/402scrape",
-  "description": "Clean Markdown, crypto prices, Base wallet activity, payment-address checks. Paid via x402 (USDC).",
+  "description": "Markdown from web pages or whole docs sites, crypto prices, Base wallet activity, address checks.",
   "repository": {
     "url": "https://github.com/redsoukas/402scrape-mcp",
     "source": "github"
   },
-  "version": "0.3.5",
+  "version": "0.3.6",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "402scrape-mcp",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "transport": {
         "type": "stdio"
       },
