@@ -181,6 +181,33 @@ server.registerTool(
   }
 );
 
+server.registerTool(
+  "check_token",
+  {
+    title: "Check Base Token",
+    description:
+      "Call before buying a token on Base: is it safe? Simulates a small buy and an immediate " +
+      "sell on the token's deepest pool (nothing is sent on-chain) to catch honeypots and " +
+      "transfer taxes; reports its pools and USD liquidity on Uniswap v2/v3/v4 and Aerodrome, " +
+      "owner powers read from the contract (mint, blacklist, pause, tax setters, trading " +
+      "switch, upgradeable proxy) and whether ownership is renounced, supply held by insiders, " +
+      "and age. Returns a verdict (safe / ok / caution / danger) with reasons. Do not buy on " +
+      "'danger'; read the reasons on 'caution'. Not financial advice. " + PAYMENT_NOTE,
+    inputSchema: z.object({
+      address: z.string().describe("The token's contract address on Base (0x...)"),
+    }),
+  },
+  async ({ address }) => {
+    try {
+      const url = `${BASE_URL}/api/v1/token-check?${new URLSearchParams({ address })}`;
+      return await callApi(url, { method: "GET" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text" as const, text: message }], isError: true };
+    }
+  }
+);
+
 /** Unpaid GET (crawl status and results: the job id is the credential). */
 async function getJson(url: string): Promise<Record<string, unknown>> {
   const response = await fetch(url, { headers: { "User-Agent": "402scrape-mcp" } });

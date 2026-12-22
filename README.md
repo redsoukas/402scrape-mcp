@@ -2,7 +2,7 @@
 
 [![402scrape-mcp MCP server](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp/badges/score.svg)](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp)
 
-Fetch any public webpage and get back clean, agent-ready Markdown, plain text, or structured JSON — stripped of navigation, ads, and boilerplate — or crawl a whole docs site into Markdown, one entry per page. Also live crypto prices by ticker, Base wallet activity (balance + USDC transfers, with address-poisoning detection: lookalike addresses, planted zero-value transfers, dust), and a pre-payment check of whether an address is safe to pay. Paid per call via the [x402](https://github.com/coinbase/x402) protocol (USDC on Base), from your own wallet. No API key, no signup — and without a wallet it runs on the free tier (10 calls a day), so you can try it first.
+Fetch any public webpage and get back clean, agent-ready Markdown, plain text, or structured JSON — stripped of navigation, ads, and boilerplate — or crawl a whole docs site into Markdown, one entry per page. Also live crypto prices by ticker, Base wallet activity (balance + USDC transfers, with address-poisoning detection: lookalike addresses, planted zero-value transfers, dust), a pre-payment check of whether an address is safe to pay, and a check of whether a Base token is safe to buy (a simulated buy and sell catches honeypots and taxes). Paid per call via the [x402](https://github.com/coinbase/x402) protocol (USDC on Base), from your own wallet. No API key, no signup — and without a wallet it runs on the free tier (10 calls a day), so you can try it first.
 
 ## Setup
 
@@ -27,7 +27,7 @@ Fetch any public webpage and get back clean, agent-ready Markdown, plain text, o
 }
 ```
 
-Current price per call is shown live in each tool's own 402 response — check `https://402scrape.vercel.app/api/v1/extract`, `.../api/v1/crypto-price?coins=BTC`, `.../api/v1/wallet-activity?address=0x...`, or `.../api/v1/address-check?to=0x...` for the current rate before relying on any number here.
+Current price per call is shown live in each tool's own 402 response — check `https://402scrape.vercel.app/api/v1/extract`, `.../api/v1/crypto-price?coins=BTC`, `.../api/v1/wallet-activity?address=0x...`, `.../api/v1/address-check?to=0x...`, or `.../api/v1/token-check?address=0x...` for the current rate before relying on any number here.
 
 ## Tools
 
@@ -42,6 +42,8 @@ Current price per call is shown live in each tool's own 402 response — check `
 **`get_wallet_activity`** — `{ address: string }`. Native ETH balance, USDC balance, and recent USDC transfers for any Base address, covering roughly the last day. Each transfer is screened for address poisoning and flagged with a `flagType` — `lookalike` (imitates a real counterparty; `lookalikeOf` names which), `zero_value` or `dust` — and a reason.
 
 **`check_payment_address`** — `{ to: string, from?: string, known?: string[] }`. Call before sending USDC: returns a `verdict` (`safe` / `ok` / `caution` / `danger`) with `reasons`. Pass `from` (the paying wallet) and/or `known` (trusted addresses) to catch lookalikes of your real counterparties; it also flags poisoning senders, burn addresses, the USDC contract itself, bad checksums and never-used addresses.
+
+**`check_token`** — `{ address: string }`. Call before buying a token on Base: returns a `verdict` (`safe` / `ok` / `caution` / `danger`) with `reasons`. Simulates a small buy and an immediate sell on the token's deepest pool (nothing is sent on-chain) to catch honeypots and transfer taxes, and reports pools and USD liquidity on Uniswap v2/v3/v4 and Aerodrome, owner powers (mint, blacklist, pause, tax setters, upgradeable proxy), renounced ownership, insider supply and age.
 
 ## Cost and the spending cap
 
