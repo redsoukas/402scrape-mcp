@@ -1,12 +1,12 @@
 {
   "name": "402scrape",
   "displayName": "402scrape",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Fetch any public webpage, or crawl a whole docs site, as clean Markdown; live crypto prices, Base wallet activity (balance + USDC transfers, with address-poisoning detection), a pre-payment check of whether an address is safe to pay, and a Base token check before buying (honeypot and tax simulation, liquidity, owner powers). Paid per call via x402 (USDC on Base) from your own wallet, with a free tier of 10 calls a day.",
   "author": {
     "name": "402scrape"
   },
-  "homepage": "https://402scrape.vercel.app",
+  "homepage": "https://www.402scrape.app",
   "repository": "https://github.com/redsoukas/402scrape-mcp",
   "keywords": [
     "web-scraping",

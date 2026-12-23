@@ -27,7 +27,7 @@ Fetch any public webpage and get back clean, agent-ready Markdown, plain text, o
 }
 ```
 
-Current price per call is shown live in each tool's own 402 response — check `https://402scrape.vercel.app/api/v1/extract`, `.../api/v1/crypto-price?coins=BTC`, `.../api/v1/wallet-activity?address=0x...`, `.../api/v1/address-check?to=0x...`, or `.../api/v1/token-check?address=0x...` for the current rate before relying on any number here.
+Current price per call is shown live in each tool's own 402 response — check `https://www.402scrape.app/api/v1/extract`, `.../api/v1/crypto-price?coins=BTC`, `.../api/v1/wallet-activity?address=0x...`, `.../api/v1/address-check?to=0x...`, or `.../api/v1/token-check?address=0x...` for the current rate before relying on any number here.
 
 ## Tools
 
@@ -53,7 +53,7 @@ Every call is a real, non-refundable x402 payment from the configured wallet, wi
 
 - `X402SCRAPE_WALLET_KEY` (optional) — private key of the paying wallet. Without it, calls use the free tier (10 a day).
 - `X402SCRAPE_MAX_SPEND_USDC` (optional) — session spending cap in USDC, default `1.00`.
-- `X402SCRAPE_BASE_URL` (optional) — defaults to `https://402scrape.vercel.app`. Override to point at a self-hosted or testnet deployment.
+- `X402SCRAPE_BASE_URL` (optional) — defaults to `https://www.402scrape.app`. Override to point at a self-hosted or testnet deployment.
 
 ## Try it on Glama
 

@@ -12,7 +12,7 @@ import {
   parseUsdcToRawUnits,
 } from "./x402Client.js";
 
-const BASE_URL = process.env.X402SCRAPE_BASE_URL ?? "https://402scrape.vercel.app";
+const BASE_URL = process.env.X402SCRAPE_BASE_URL ?? "https://www.402scrape.app";
 // Empty, or an unfilled config placeholder like "${user_config.wallet_key}"
 // when the plugin's optional key is left blank, means "no wallet": free tier.
 const rawWalletKey = process.env.X402SCRAPE_WALLET_KEY?.trim();
