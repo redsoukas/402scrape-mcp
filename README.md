@@ -2,7 +2,7 @@
 
 [![402scrape-mcp MCP server](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp/badges/score.svg)](https://glama.ai/mcp/servers/redsoukas/402scrape-mcp)
 
-Fetch any public webpage and get back clean, agent-ready Markdown, plain text, or structured JSON — stripped of navigation, ads, and boilerplate — or crawl a whole docs site into Markdown, one entry per page. Also live crypto prices by ticker, Base wallet activity (balance + USDC transfers, with address-poisoning detection: lookalike addresses, planted zero-value transfers, dust), a pre-payment check of whether an address is safe to pay, and a check of whether a Base token is safe to buy (a simulated buy and sell catches honeypots and taxes). Paid per call via the [x402](https://github.com/coinbase/x402) protocol (USDC on Base), from your own wallet. No API key, no signup — and without a wallet it runs on the free tier (10 calls a day), so you can try it first.
+Fetch any public webpage and get back clean, agent-ready Markdown, plain text, or structured JSON — stripped of navigation, ads, and boilerplate — or crawl a whole docs site into Markdown, one entry per page. Also live crypto prices with 24h change and market cap, Base wallet activity (ETH and token balances valued in USD, plus USDC transfers with address-poisoning detection: lookalike addresses, planted zero-value transfers, dust), a pre-payment check of whether an address is safe to pay (including OFAC sanctions screening), and a check of whether a Base token is safe to buy (a simulated buy and sell catches honeypots and taxes). Paid per call via the [x402](https://github.com/coinbase/x402) protocol (USDC on Base), from your own wallet. No API key, no signup — and without a wallet it runs on the free tier (10 calls a day), so you can try it first.
 
 ## Setup
 
@@ -31,17 +31,17 @@ Current price per call is shown live in each tool's own 402 response — check `
 
 ## Tools
 
-**`extract_markdown`** — `{ url: string, format?: "markdown" | "text" | "json", renderJs?: boolean }`. Set `renderJs: true` for JavaScript-heavy pages that need a headless browser to render (priced higher).
+**`extract_markdown`** — `{ url: string, format?: "markdown" | "text" | "json", renderJs?: boolean }`. Set `renderJs: true` for JavaScript-heavy pages that need a headless browser to render (priced higher). Uses the site's own markdown when it serves one; `format: "json"` adds page metadata (description, language, image, canonical URL, publish time). Errors, empty pages and sites that answer with a bot check are not charged.
 
 **`crawl_site`** — `{ url: string, maxPages?: number, waitSeconds?: number }`. Crawls everything under the URL's path into Markdown, one entry per page, preferring the markdown a docs site serves itself and respecting robots.txt. With a sitemap you pay for exactly its pages (up to `maxPages`); without one it follows links and you pay for `maxPages` (default 100). $0.002 a page, minimum $0.10, up to 5,000 pages; paid-only. The crawl runs in the background: the tool waits up to `waitSeconds` (default 25) and returns the job's status and `jobId`.
 
 **`get_crawl_pages`** — `{ jobId: string, offset?: number, limit?: number, maxChars?: number }`. Reads a crawl's pages in order (free; kept 24 hours), stopping at `maxChars` of markdown (default 60,000) so a large site doesn't flood the context. Continue from `nextOffset`.
 
-**`get_crypto_price`** — `{ coins: string }`. Comma-separated tickers (`BTC,ETH,SOL`), CoinGecko ids, or `chain:address`, up to 50 per call. Live from DefiLlama.
+**`get_crypto_price`** — `{ coins?: string }`. Comma-separated tickers (`BTC,ETH,SOL`), CoinGecko ids, or `chain:address`, up to 50 per call; omit `coins` for the 10 largest of 20 major coins by market cap. Each price comes with its 24h change and market cap. Live from DefiLlama.
 
-**`get_wallet_activity`** — `{ address: string }`. Native ETH balance, USDC balance, and recent USDC transfers for any Base address, covering roughly the last day. Each transfer is screened for address poisoning and flagged with a `flagType` — `lookalike` (imitates a real counterparty; `lookalikeOf` names which), `zero_value` or `dust` — and a reason.
+**`get_wallet_activity`** — `{ address: string, tokens?: string[] }`. Native ETH balance, balances of 20 major Base tokens plus up to 20 you name in `tokens` (each valued in USD, with a wallet total), and recent USDC transfers for any Base address, covering roughly the last day. Each transfer is screened for address poisoning and flagged with a `flagType` — `lookalike` (imitates a real counterparty; `lookalikeOf` names which), `zero_value` or `dust` — and a reason.
 
-**`check_payment_address`** — `{ to: string, from?: string, known?: string[] }`. Call before sending USDC: returns a `verdict` (`safe` / `ok` / `caution` / `danger`) with `reasons`. Pass `from` (the paying wallet) and/or `known` (trusted addresses) to catch lookalikes of your real counterparties; it also flags poisoning senders, burn addresses, the USDC contract itself, bad checksums and never-used addresses.
+**`check_payment_address`** — `{ to: string, from?: string, known?: string[] }`. Call before sending USDC: returns a `verdict` (`safe` / `ok` / `caution` / `danger`) with `reasons`. Screens `to` against the US Treasury's OFAC sanctions list (SDN); a listed address is always `danger`. Pass `from` (the paying wallet) and/or `known` (trusted addresses) to catch lookalikes of your real counterparties; it also flags poisoning senders, burn addresses, the USDC contract itself, bad checksums and never-used addresses.
 
 **`check_token`** — `{ address: string }`. Call before buying a token on Base: returns a `verdict` (`safe` / `ok` / `caution` / `danger`) with `reasons`. Simulates a small buy and an immediate sell on the token's deepest pool (nothing is sent on-chain) to catch honeypots and transfer taxes, and reports pools and USD liquidity on Uniswap v2/v3/v4 and Aerodrome, owner powers (mint, blacklist, pause, tax setters, upgradeable proxy), renounced ownership, insider supply and age.
 

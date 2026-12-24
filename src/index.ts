@@ -66,8 +66,11 @@ server.registerTool(
     title: "Extract Markdown",
     description:
       "Fetch any public webpage and return clean, agent-ready content for RAG, LLM " +
-      "context, research, and summarization. Strips navigation, ads, and boilerplate " +
-      "from static or JavaScript-rendered pages. " + PAYMENT_NOTE,
+      "context, research, and summarization. Uses the site's own markdown when it serves " +
+      "one; otherwise strips navigation, ads, and boilerplate from static or " +
+      "JavaScript-rendered pages. format json adds page metadata (description, language, " +
+      "image, canonical URL, publish time). Errors, empty pages and sites that answer " +
+      "with a bot check are not charged; the error says which. " + PAYMENT_NOTE,
     inputSchema: z.object({
       url: z.string().describe("The public http(s) page to fetch and clean"),
       format: z
@@ -98,18 +101,22 @@ server.registerTool(
   {
     title: "Get Crypto Price",
     description:
-      "Current spot price for one or more crypto tokens by ticker (BTC, ETH, SOL, ...), " +
-      "CoinGecko id, or chain:address, up to 50 per call. Sourced live from DefiLlama " +
-      "across every major chain. " + PAYMENT_NOTE,
+      "Current spot price, 24h change and market cap for one or more crypto tokens by " +
+      "ticker (BTC, ETH, SOL, ...), CoinGecko id, or chain:address, up to 50 per call. " +
+      "Without coins: the 10 largest of 20 major coins by market cap. Sourced live from " +
+      "DefiLlama across every major chain. " + PAYMENT_NOTE,
     inputSchema: z.object({
       coins: z
         .string()
-        .describe("Comma-separated tickers (BTC,ETH,SOL), coingecko ids, or chain:address"),
+        .optional()
+        .describe("Comma-separated tickers (BTC,ETH,SOL), coingecko ids, or chain:address; omit for the top 10"),
     }),
   },
   async ({ coins }) => {
     try {
-      const url = `${BASE_URL}/api/v1/crypto-price?coins=${encodeURIComponent(coins)}`;
+      const url = coins?.trim()
+        ? `${BASE_URL}/api/v1/crypto-price?coins=${encodeURIComponent(coins)}`
+        : `${BASE_URL}/api/v1/crypto-price`;
       return await callApi(url, { method: "GET" });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -123,18 +130,26 @@ server.registerTool(
   {
     title: "Get Wallet Activity",
     description:
-      "Recent activity for a Base address: native ETH balance, USDC balance, and USDC " +
-      "transfers from the last ~300k blocks (roughly a day). Each transfer is screened " +
-      "for address poisoning — lookalike addresses imitating a real counterparty " +
-      "(lookalikeOf names which), planted zero-value transfers, and dust — and flagged " +
-      "with a type and reason. " + PAYMENT_NOTE,
+      "Balances and recent activity for a Base address: native ETH, balances of 20 major " +
+      "Base tokens (USDC, WETH, cbBTC, USDT, DAI, EURC, AERO, ...) plus any you name in " +
+      "tokens, each valued in USD with a wallet total, and USDC transfers from the last " +
+      "~300k blocks (roughly a day). Each transfer is screened for address poisoning — " +
+      "lookalike addresses imitating a real counterparty (lookalikeOf names which), " +
+      "planted zero-value transfers, and dust — and flagged with a type and reason. " + PAYMENT_NOTE,
     inputSchema: z.object({
       address: z.string().describe("A Base (0x...) wallet address"),
+      tokens: z
+        .array(z.string())
+        .max(20)
+        .optional()
+        .describe("Extra ERC-20 token addresses on Base to report balances for (up to 20)"),
     }),
   },
-  async ({ address }) => {
+  async ({ address, tokens }) => {
     try {
-      const url = `${BASE_URL}/api/v1/wallet-activity?address=${encodeURIComponent(address)}`;
+      const params = new URLSearchParams({ address });
+      if (tokens?.length) params.set("tokens", tokens.join(","));
+      const url = `${BASE_URL}/api/v1/wallet-activity?${params}`;
       return await callApi(url, { method: "GET" });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -149,7 +164,8 @@ server.registerTool(
     title: "Check Payment Address",
     description:
       "Call before sending USDC on Base: is it safe to pay this address? Returns a verdict " +
-      "(safe / ok / caution / danger) with reasons. Catches address-poisoning lookalikes of " +
+      "(safe / ok / caution / danger) with reasons. Screens the address against the US " +
+      "Treasury's OFAC sanctions list (SDN), and catches address-poisoning lookalikes of " +
       "your real counterparties (pass `from` = the wallet making the payment and/or `known` " +
       "= trusted addresses), addresses that behave like poisoning senders, burn addresses, " +
       "the USDC contract itself, bad checksums (likely typos) and never-used addresses. Do " +
@@ -192,7 +208,8 @@ server.registerTool(
       "owner powers read from the contract (mint, blacklist, pause, tax setters, trading " +
       "switch, upgradeable proxy) and whether ownership is renounced, supply held by insiders, " +
       "and age. Returns a verdict (safe / ok / caution / danger) with reasons. Do not buy on " +
-      "'danger'; read the reasons on 'caution'. Not financial advice. " + PAYMENT_NOTE,
+      "'danger'; read the reasons on 'caution'. Includes shareUrl, a public page with the " +
+      "result. Not financial advice. " + PAYMENT_NOTE,
     inputSchema: z.object({
       address: z.string().describe("The token's contract address on Base (0x...)"),
     }),
