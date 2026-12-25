@@ -1,7 +1,7 @@
 {
   "name": "402scrape-mcp",
-  "version": "0.4.0",
-  "description": "MCP server for 402scrape — clean Markdown from any URL or a whole docs site, live crypto prices with 24h change and market cap, Base wallet balances in USD and activity, a pre-payment address safety check with OFAC sanctions screening, and a Base token check (honeypot and tax simulation), paid per call via x402 (USDC on Base) using your own wallet, with a free tier of 10 calls a day.",
+  "version": "0.4.1",
+  "description": "MCP server for 402scrape — clean Markdown from any URL or a whole docs site, live crypto prices with 24h change and market cap, Base wallet analytics (balances in USD, token transfers with fake-token detection, history), a pre-payment address safety check with OFAC sanctions screening, and a Base token check (honeypot and tax simulation), paid per call via x402 (USDC on Base) using your own wallet, with a free tier of 10 calls a day.",
   "type": "module",
   "mcpName": "io.github.redsoukas/402scrape",
   "license": "MIT",

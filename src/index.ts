@@ -130,12 +130,14 @@ server.registerTool(
   {
     title: "Get Wallet Activity",
     description:
-      "Balances and recent activity for a Base address: native ETH, balances of 20 major " +
-      "Base tokens (USDC, WETH, cbBTC, USDT, DAI, EURC, AERO, ...) plus any you name in " +
-      "tokens, each valued in USD with a wallet total, and USDC transfers from the last " +
-      "~300k blocks (roughly a day). Each transfer is screened for address poisoning — " +
-      "lookalike addresses imitating a real counterparty (lookalikeOf names which), " +
-      "planted zero-value transfers, and dust — and flagged with a type and reason. " + PAYMENT_NOTE,
+      "Wallet analytics for a Base address: native ETH, balances of 20 major Base tokens " +
+      "(USDC, WETH, cbBTC, USDT, DAI, EURC, AERO, ...) plus any you name in tokens, each " +
+      "valued in USD with a wallet total, and every token transfer from the last ~300k " +
+      "blocks (~17h). Tokens named like a major one but not its real contract are flagged " +
+      "fake_token; USDC transfers are screened for address poisoning — lookalike addresses " +
+      "imitating a real counterparty (lookalikeOf names which), planted zero-value " +
+      "transfers, and dust. history: true adds the account type, transactions sent, first " +
+      "and latest transaction, and wallet age (a few seconds longer). " + PAYMENT_NOTE,
     inputSchema: z.object({
       address: z.string().describe("A Base (0x...) wallet address"),
       tokens: z
@@ -143,12 +145,17 @@ server.registerTool(
         .max(20)
         .optional()
         .describe("Extra ERC-20 token addresses on Base to report balances for (up to 20)"),
+      history: z
+        .boolean()
+        .optional()
+        .describe("Add the account's history: type, transactions sent, first and latest transaction, wallet age"),
     }),
   },
-  async ({ address, tokens }) => {
+  async ({ address, tokens, history }) => {
     try {
       const params = new URLSearchParams({ address });
       if (tokens?.length) params.set("tokens", tokens.join(","));
+      if (history) params.set("history", "true");
       const url = `${BASE_URL}/api/v1/wallet-activity?${params}`;
       return await callApi(url, { method: "GET" });
     } catch (error) {
