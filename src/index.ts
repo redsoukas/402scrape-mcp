@@ -254,7 +254,7 @@ server.registerTool(
       "Markdown, one entry per page: for loading documentation into context or a RAG index. " +
       "Uses the site's sitemap when it has one (you pay for exactly its pages, up to " +
       "maxPages), otherwise follows links (you pay for maxPages). Prefers markdown the site " +
-      "serves itself. $0.002 per page, minimum $0.10, up to 5000 pages; respects robots.txt. " +
+      "serves itself. $0.002 per page, minimum $0.05, up to 5000 pages; respects robots.txt. " +
       "Runs in the background: waits up to waitSeconds, then returns the job's status. Read " +
       "the pages with get_crawl_pages. Paid-only: needs X402SCRAPE_WALLET_KEY, and the price " +
       "counts toward the session cap (X402SCRAPE_MAX_SPEND_USDC, default $1.00).",
@@ -280,7 +280,7 @@ server.registerTool(
     try {
       if (!WALLET_KEY) {
         throw new Error(
-          "crawl_site is paid-only ($0.002 per page, minimum $0.10). Set X402SCRAPE_WALLET_KEY " +
+          "crawl_site is paid-only ($0.002 per page, minimum $0.05). Set X402SCRAPE_WALLET_KEY " +
             "to the private key of a Base-mainnet wallet holding a little USDC. For single pages, " +
             "extract_markdown works on the free tier."
         );
