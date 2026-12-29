@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.redsoukas/402scrape",
-  "description": "Web pages and docs sites as Markdown, crypto prices, Base wallet, address and token safety checks.",
+  "description": "Web pages and docs as Markdown, crypto prices, Base wallet, tx status, address and token checks.",
   "repository": {
     "url": "https://github.com/redsoukas/402scrape-mcp",
     "source": "github"
   },
-  "version": "0.4.2",
+  "version": "0.4.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "402scrape-mcp",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "transport": {
         "type": "stdio"
       },

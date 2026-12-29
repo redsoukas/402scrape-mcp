@@ -232,6 +232,44 @@ server.registerTool(
   }
 );
 
+server.registerTool(
+  "check_transaction",
+  {
+    title: "Check Base Transaction",
+    description:
+      "Did a Base transaction go through, and did it pay what was expected? Given a transaction " +
+      "hash, returns its status (confirmed / failed / pending / not_found), confirmations, " +
+      "whether it is finalized, block time, sender, fee, and every ERC-20 transfer in it (USD " +
+      "values for major Base tokens; fake tokens imitating real ones flagged). Pass `to` (and " +
+      "optionally `token`, default USDC, and `amount`) to verify a payment: payment.matches is " +
+      "true only when the transaction is confirmed and moved at least that amount of the real " +
+      "token contract to `to`. Use it before delivering something someone says they paid for. " +
+      PAYMENT_NOTE,
+    inputSchema: z.object({
+      hash: z.string().describe("The transaction hash on Base (0x + 64 hex characters)"),
+      to: z.string().optional().describe("The address that should have been paid; turns on the payment check"),
+      token: z
+        .string()
+        .optional()
+        .describe("ETH, a token contract address, or a known symbol (USDC, USDT, EURC, WETH...). Default USDC"),
+      amount: z.string().optional().describe("Minimum amount expected, in whole units, e.g. \"5\" or \"0.25\""),
+    }),
+  },
+  async ({ hash, to, token, amount }) => {
+    try {
+      const params = new URLSearchParams({ hash });
+      if (to) params.set("to", to);
+      if (token) params.set("token", token);
+      if (amount) params.set("amount", amount);
+      const url = `${BASE_URL}/api/v1/tx-status?${params}`;
+      return await callApi(url, { method: "GET" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text" as const, text: message }], isError: true };
+    }
+  }
+);
+
 /** Unpaid GET (crawl status and results: the job id is the credential). */
 async function getJson(url: string): Promise<Record<string, unknown>> {
   const response = await fetch(url, { headers: { "User-Agent": "402scrape-mcp" } });

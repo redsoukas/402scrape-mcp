@@ -43,6 +43,8 @@ Current price per call is shown live in each tool's own 402 response — check `
 
 **`check_payment_address`** — `{ to: string, from?: string, known?: string[] }`. Call before sending USDC: returns a `verdict` (`safe` / `ok` / `caution` / `danger`) with `reasons`. Screens `to` against the US Treasury's OFAC sanctions list (SDN); a listed address is always `danger`. Pass `from` (the paying wallet) and/or `known` (trusted addresses) to catch lookalikes of your real counterparties; it also flags poisoning senders, burn addresses, the USDC contract itself, bad checksums and never-used addresses.
 
+**`check_transaction`** — `{ hash: string, to?: string, token?: string, amount?: string }`. Did a Base transaction go through, and did it pay what was expected? Returns `status` (`confirmed` / `failed` / `pending` / `not_found`), confirmations, `finalized`, block time, sender, fee, and every ERC-20 transfer in it (USD values for major Base tokens; fake tokens flagged). Pass `to` (and optionally `token`, default USDC, and `amount`) to verify a payment: `payment.matches` is true only when the transaction is confirmed and moved at least that amount of the real token contract to `to`.
+
 **`check_token`** — `{ address: string }`. Call before buying a token on Base: returns a `verdict` (`safe` / `ok` / `caution` / `danger`) with `reasons`. Simulates a small buy and an immediate sell on the token's deepest pool (nothing is sent on-chain) to catch honeypots and transfer taxes, and reports pools and USD liquidity on Uniswap v2/v3/v4 and Aerodrome, owner powers (mint, blacklist, pause, tax setters, upgradeable proxy), renounced ownership, insider supply and age.
 
 ## Cost and the spending cap
