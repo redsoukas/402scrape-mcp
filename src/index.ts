@@ -97,6 +97,42 @@ server.registerTool(
 );
 
 server.registerTool(
+  "extract_markdown_batch",
+  {
+    title: "Extract Markdown (batch)",
+    description:
+      "Fetch up to 10 public webpages in one call and one payment, each as clean " +
+      "Markdown, text or JSON, for reading several sources at once (research, RAG, " +
+      "comparing pages). Cheaper per page than extract_markdown ($0.0015 a page) but " +
+      "static fetch only, no JavaScript rendering. Returns one result per URL, failed " +
+      "ones with the reason; charged once if at least one page comes back, not at all " +
+      "if none does. Not on the free tier. " + PAYMENT_NOTE,
+    inputSchema: z.object({
+      urls: z
+        .array(z.string())
+        .min(1)
+        .max(10)
+        .describe("Up to 10 public http(s) pages to fetch and clean"),
+      format: z
+        .enum(["markdown", "text", "json"])
+        .optional()
+        .describe("Output format for every page (default: markdown)"),
+    }),
+  },
+  async ({ urls, format }) => {
+    try {
+      return await callApi(`${BASE_URL}/api/v1/extract`, {
+        method: "POST",
+        body: { urls, format },
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text" as const, text: message }], isError: true };
+    }
+  }
+);
+
+server.registerTool(
   "get_crypto_price",
   {
     title: "Get Crypto Price",

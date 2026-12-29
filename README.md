@@ -6,7 +6,7 @@ Fetch any public webpage and get back clean, agent-ready Markdown, plain text, o
 
 ## Setup
 
-**Just trying it?** Skip the wallet: with `X402SCRAPE_WALLET_KEY` unset, the server uses 402scrape's free tier — 10 calls a day across all tools (JS rendering and site crawls excluded). When the allowance runs out, the tools say so; add a wallet as below to keep going.
+**Just trying it?** Skip the wallet: with `X402SCRAPE_WALLET_KEY` unset, the server uses 402scrape's free tier — 10 calls a day across all tools (JS rendering, batches and site crawls excluded). When the allowance runs out, the tools say so; add a wallet as below to keep going.
 
 1. **Use a dedicated wallet, not your main one.** Create a new wallet set aside only for this tool and fund it with a small amount of USDC on Base mainnet — never your primary wallet. Every call is a real, immediate payment with no confirmation step; treat this wallet's balance as the maximum you're willing to lose if something goes wrong.
 2. Set its private key as the `X402SCRAPE_WALLET_KEY` environment variable, or — if installed as a Claude plugin — enter it when prompted (stored in Claude's secure credential storage, never written to a config file in plaintext).
@@ -32,6 +32,8 @@ Current price per call is shown live in each tool's own 402 response — check `
 ## Tools
 
 **`extract_markdown`** — `{ url: string, format?: "markdown" | "text" | "json", renderJs?: boolean }`. Set `renderJs: true` for JavaScript-heavy pages that need a headless browser to render (priced higher). Uses the site's own markdown when it serves one; `format: "json"` adds page metadata (description, language, image, canonical URL, publish time). Errors, empty pages and sites that answer with a bot check are not charged.
+
+**`extract_markdown_batch`** — `{ urls: string[], format?: "markdown" | "text" | "json" }`. Up to 10 pages in one call and one payment, $0.0015 a page (static fetch, no JavaScript rendering). Returns one result per URL, failed ones with the reason; charged once if at least one page comes back, not at all if none does. Paid-only (not on the free tier).
 
 **`crawl_site`** — `{ url: string, maxPages?: number, waitSeconds?: number }`. Crawls everything under the URL's path into Markdown, one entry per page, preferring the markdown a docs site serves itself and respecting robots.txt. With a sitemap you pay for exactly its pages (up to `maxPages`); without one it follows links and you pay for `maxPages` (default 100). $0.002 a page, minimum $0.05, up to 5,000 pages; paid-only. The crawl runs in the background: the tool waits up to `waitSeconds` (default 25) and returns the job's status and `jobId`.
 
