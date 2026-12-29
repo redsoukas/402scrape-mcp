@@ -24,6 +24,39 @@ jobs:
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
             '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'; sleep 3; } | timeout 20 node dist/index.js || true)"
-          for tool in extract_markdown get_crypto_price get_wallet_activity check_payment_address check_token crawl_site get_crawl_pages; do
+          for tool in extract_markdown get_crypto_price get_wallet_activity check_payment_address check_token crawl_site get_crawl_pages check_transaction get_base_gas; do
             echo "$out" | grep -q "\"$tool\"" || { echo "::error::Tool $tool missing from tools/list"; exit 1; }
           done
+
+  # Creates the GitHub Release for a new version (Glama builds from releases).
+  # Runs after a push that bumps package.json's version and only if the build
+  # passed. Title and notes come from the commit that changed package.json:
+  # subject "0.4.4: what changed" -> title "v0.4.4: what changed", and the
+  # commit body (if any) becomes the release notes.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create release for a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists"
+            exit 0
+          fi
+          commit="$(git log -1 --format=%H -- package.json)"
+          subject="$(git log -1 --format=%s "$commit")"
+          body="$(git log -1 --format=%b "$commit")"
+          title="$tag: ${subject#"$version: "}"
+          [ "$title" = "$tag: $subject" ] && [ "$subject" = "$version" ] && title="$tag"
+          [ -n "$body" ] || body="$subject"
+          gh release create "$tag" --target "$commit" --title "$title" --notes "$body"
