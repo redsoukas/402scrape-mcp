@@ -101,15 +101,16 @@ server.registerTool(
   {
     title: "Get Crypto Price",
     description:
-      "Current spot price, 24h change and market cap for one or more crypto tokens by " +
-      "ticker (BTC, ETH, SOL, ...), CoinGecko id, or chain:address, up to 50 per call. " +
-      "Without coins: the 10 largest of 20 major coins by market cap. Sourced live from " +
-      "DefiLlama across every major chain. " + PAYMENT_NOTE,
+      "Current USD spot price of BTC, ETH, SOL, stablecoins (USDC, USDT, DAI, EURC) and major " +
+      "Base tokens (AERO, VIRTUAL, cbETH, wstETH, ...), computed from on-chain DEX pools on " +
+      "Base and Solana, with 24h and 7d change. By ticker, coingecko:<id> or base:<address>, " +
+      "up to 50 per call; without coins, a default set of 10. Not charged if no coin can be " +
+      "priced. " + PAYMENT_NOTE,
     inputSchema: z.object({
       coins: z
         .string()
         .optional()
-        .describe("Comma-separated tickers (BTC,ETH,SOL), coingecko ids, or chain:address; omit for the top 10"),
+        .describe("Comma-separated tickers (BTC,ETH,SOL), coingecko:<id> or base:<address>; omit for a default set"),
     }),
   },
   async ({ coins }) => {
@@ -263,6 +264,30 @@ server.registerTool(
       if (amount) params.set("amount", amount);
       const url = `${BASE_URL}/api/v1/tx-status?${params}`;
       return await callApi(url, { method: "GET" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text" as const, text: message }], isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "get_base_gas",
+  {
+    title: "Base Gas Price",
+    description:
+      "Current gas price on Base, read from the chain: latest and next-block base fee, slow / " +
+      "standard / fast priority fees (median 10th/50th/90th percentile over the last 20 " +
+      "blocks), block fullness, ready-to-sign EIP-1559 maxFeePerGas and maxPriorityFeePerGas " +
+      "in wei, and what an ETH transfer, a USDC transfer and a DEX swap cost now in ETH and " +
+      "USD, L1 data fee included (USD from the WETH/USDC pools on Base). Use it before " +
+      "sending a Base transaction or to quote its cost. " +
+      PAYMENT_NOTE,
+    inputSchema: z.object({}),
+  },
+  async () => {
+    try {
+      return await callApi(`${BASE_URL}/api/v1/base-gas`, { method: "GET" });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       return { content: [{ type: "text" as const, text: message }], isError: true };

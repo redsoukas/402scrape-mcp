@@ -93,7 +93,7 @@ export async function fetchFreeTier(endpointUrl: string, request: RequestSpec): 
         ? "The free tier's daily allowance is used up."
         : "This call isn't available on the free tier (JS rendering, for one, is paid-only).") +
         " To keep going, set X402SCRAPE_WALLET_KEY to the private key of a Base-mainnet wallet " +
-        "holding a little USDC: calls then cost $0.001–$0.015 each, capped per session by " +
+        "holding a little USDC: calls then cost $0.001–$0.005 each (site crawls $0.002 a page), capped per session by " +
         "X402SCRAPE_MAX_SPEND_USDC (default $1.00)."
     );
   }
