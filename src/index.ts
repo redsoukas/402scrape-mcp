@@ -163,6 +163,36 @@ server.registerTool(
 );
 
 server.registerTool(
+  "get_token_price",
+  {
+    title: "Get Base Token Price",
+    description:
+      "USD price of any ERC-20 token on Base by contract address, read from its own DEX pools " +
+      "(Uniswap v2/v3/v4, Aerodrome): the price, the pool it comes from, total pool liquidity " +
+      "in USD, and lowLiquidity when that is under $10,000 (the price is then easy to move). " +
+      "Works for new and small tokens no price API lists. Up to 10 tokens per call. For BTC, " +
+      "ETH, SOL or major tokens by ticker use get_crypto_price. Not charged if none can be " +
+      "priced. " + PAYMENT_NOTE,
+    inputSchema: z.object({
+      tokens: z
+        .array(z.string())
+        .min(1)
+        .max(10)
+        .describe("Token contract addresses on Base (0x...), up to 10"),
+    }),
+  },
+  async ({ tokens }) => {
+    try {
+      const url = `${BASE_URL}/api/v1/token-price?${new URLSearchParams({ tokens: tokens.join(",") })}`;
+      return await callApi(url, { method: "GET" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text" as const, text: message }], isError: true };
+    }
+  }
+);
+
+server.registerTool(
   "get_wallet_activity",
   {
     title: "Get Wallet Activity",
@@ -173,10 +203,11 @@ server.registerTool(
       "blocks (~17h). Tokens named like a major one but not its real contract are flagged " +
       "fake_token; USDC transfers are screened for address poisoning — lookalike addresses " +
       "imitating a real counterparty (lookalikeOf names which), planted zero-value " +
-      "transfers, and dust. history: true adds the account type, transactions sent, first " +
+      "transfers, and dust; counterparties already recorded poisoning other wallets are " +
+      "listed in knownPoisoners. history: true adds the account type, transactions sent, first " +
       "and latest transaction, and wallet age (a few seconds longer). " + PAYMENT_NOTE,
     inputSchema: z.object({
-      address: z.string().describe("A Base (0x...) wallet address"),
+      address: z.string().describe("A Base wallet: a 0x... address or a Basename (name.base.eth)"),
       tokens: z
         .array(z.string())
         .max(20)
@@ -211,20 +242,26 @@ server.registerTool(
       "(safe / ok / caution / danger) with reasons. Screens the address against the US " +
       "Treasury's OFAC sanctions list (SDN), and catches address-poisoning lookalikes of " +
       "your real counterparties (pass `from` = the wallet making the payment and/or `known` " +
-      "= trusted addresses), addresses that behave like poisoning senders, burn addresses, " +
+      "= trusted addresses), addresses already recorded poisoning other wallets (a Base USDC " +
+      "address-poisoning database updated every 10 minutes), addresses that behave like " +
+      "poisoning senders, burn addresses, " +
       "the USDC contract itself, bad checksums (likely typos) and never-used addresses. Do " +
-      "not pay on 'danger'; confirm with the recipient on 'caution'. " + PAYMENT_NOTE,
+      "not pay on 'danger'; confirm with the recipient on 'caution'. `to` and `from` can be " +
+      "Basenames (name.base.eth): they are resolved to their current address, returned as toName. " +
+      PAYMENT_NOTE,
     inputSchema: z.object({
-      to: z.string().describe("The Base (0x...) address about to be paid, exactly as you have it"),
+      to: z
+        .string()
+        .describe("The Base address about to be paid, exactly as you have it: 0x... or a Basename (name.base.eth)"),
       from: z
         .string()
         .optional()
-        .describe("The wallet making the payment, to compare `to` against its real counterparties"),
+        .describe("The wallet making the payment (0x... or a Basename), to compare `to` against its real counterparties"),
       known: z
         .array(z.string())
         .max(50)
         .optional()
-        .describe("Trusted addresses (address book) to check `to` against for lookalikes"),
+        .describe("Trusted 0x addresses (address book) to check `to` against for lookalikes"),
     }),
   },
   async ({ to, from, known }) => {
@@ -284,7 +321,10 @@ server.registerTool(
       PAYMENT_NOTE,
     inputSchema: z.object({
       hash: z.string().describe("The transaction hash on Base (0x + 64 hex characters)"),
-      to: z.string().optional().describe("The address that should have been paid; turns on the payment check"),
+      to: z
+        .string()
+        .optional()
+        .describe("The address (0x... or a Basename) that should have been paid; turns on the payment check"),
       token: z
         .string()
         .optional()
